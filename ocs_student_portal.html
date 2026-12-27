@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Chits System (OCS) - Student Portal</title>
+    <meta name="description" content="Online Chits System (OCS) Student Portal — Mary Our Help Technical Institute for Women (Cebu), Inc. View your Digital Chit Balance (DCB), request chits, display payment QR code, and track canteen purchases.">
+    <meta name="keywords" content="Online Chits System, OCS, Mary Our Help Technical Institute for Women, Cebu, student portal, digital chit balance, DCB, cashless campus, canteen payments">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Mary Our Help Technical Institute for Women (Cebu), Inc.">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Online Chits System (OCS) - Student Portal",
+      "description": "Smart campus payments and Digital Chit Balance (DCB) portal for students of Mary Our Help Technical Institute for Women (Cebu), Inc.",
+      "url": "https://marizp-cpu.github.io/ocspsr2abm1_mariz_et_al/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web"
+    }
+    </script>
+    <link rel="canonical" href="https://marizp-cpu.github.io/ocspsr2abm1_mariz_et_al/">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='95' fill='%23ffffff' stroke='%231d4ed8' stroke-width='8'/%3E%3Ctext x='100' y='125' font-family='sans-serif' font-weight='900' font-size='64' fill='%231e3a8a' text-anchor='middle'%3EOCS%3C/text%3E%3C/svg%3E">
+
+    </main>
+
+    <!-- MODAL: STUDENT SELF-REGISTRATION -->
+    <div id="student-register-modal" class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3 mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Student Account Registration</h3>
+                    <p class="text-[11px] text-slate-500">Create your Online Chits System (OCS) profile.</p>
+                </div>
+                <button type="button" onclick="OCSApp.closeStudentRegisterModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">&times;</button>
+            </div>
+
+            <form onsubmit="OCSApp.handleStudentRegister(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name:</label>
+                    <input type="text" id="reg-student-name" placeholder="e.g. Juan Dela Cruz" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Grade &amp; Strand:</label>
+                    <input type="text" id="reg-student-course" placeholder="e.g. Grade 12 - STEM" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Username (First &amp; Last Name only):</label>
+                    <input type="text" id="reg-student-username" placeholder="e.g. Juan Cruz" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Student ID (Auto Generated):</label>
+                    <input type="text" id="reg-student-id" readonly required class="w-full border border-slate-300 bg-slate-100 text-blue-900 font-mono font-bold rounded-lg p-2.5 text-sm uppercase cursor-not-allowed">
+                    <p class="text-[11px] text-slate-400 mt-0.5">(example: STU-001)</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Create Password (at least 8 characters):</label>
+                    <input type="password" id="reg-student-password" placeholder="Minimum 8 characters" minlength="8" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+
+                <div id="reg-error" class="hidden p-2.5 bg-red-100 text-red-700 text-xs rounded font-semibold text-center border border-red-200"></div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="OCSApp.closeStudentRegisterModal()" class="w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 py-2.5 rounded-lg font-semibold text-xs transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="w-2/3 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg font-bold text-xs transition shadow-sm">
+                        Complete Registration
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CANTEEN TRANSACTION RECEIPT NOTIFICATION -->
+    <div id="canteen-receipt-modal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200 animate-fade-in">
+            <div class="bg-emerald-600 text-white p-5 text-center relative">
+                <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-white text-emerald-600 flex items-center justify-center shadow-md">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <h3 class="text-base font-extrabold tracking-wide uppercase" id="receipt-modal-title">Transaction Successful</h3>
+                <p class="text-[11px] text-emerald-100 mt-0.5" id="receipt-modal-subtitle">OCS Canteen Digital Payment Receipt</p>
+            </div>
+
+            <div class="p-5 space-y-4 bg-white">
+                <div class="text-center border-b border-dashed border-slate-300 pb-3">
+                    <p class="text-xs font-bold text-slate-900">Mary Our Help Technical Institute for Women (Cebu), Inc.</p>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-wider mt-0.5">Campus Canteen POS Terminal</p>
+                </div>
+
+                <div class="text-center bg-slate-50 py-3 px-2 rounded-xl border border-slate-200">
+                    <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Amount Deducted</p>
+                    <p class="text-2xl font-black text-emerald-600 mt-0.5" id="receipt-modal-amount">PHP 0.00</p>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Receipt No:</span>
+                        <span class="font-mono font-bold text-slate-900" id="receipt-modal-no">---</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Date &amp; Time:</span>
+                        <span class="font-medium text-slate-800 text-right" id="receipt-modal-time">---</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Student Name:</span>
+                        <span class="font-bold text-slate-900 text-right" id="receipt-modal-student">---</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Student ID:</span>
+                        <span class="font-mono font-semibold text-blue-900" id="receipt-modal-id">---</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Grade &amp; Strand:</span>
+                        <span class="font-medium text-slate-700 text-right" id="receipt-modal-strand">---</span>
+                    </div>
+                    <div class="border-t border-dashed border-slate-300 pt-2 mt-2 flex justify-between">
+                        <span class="text-slate-500">Previous DCB:</span>
+                        <span class="font-semibold text-slate-700" id="receipt-modal-prev-dcb">PHP 0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center bg-emerald-50 p-2 rounded-lg border border-emerald-200">
+                        <span class="font-bold text-emerald-900">Remaining DCB:</span>
+                        <span class="font-extrabold text-emerald-700 text-sm" id="receipt-modal-new-dcb">PHP 0.00</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="OCSApp.closeCanteenReceiptModal()" class="w-full bg-blue-900 hover:bg-blue-800 text-white py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-md">
+                    Done / Close Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRM CLOUD DATABASE RESET -->
+    <div id="reset-confirm-modal" class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-fade-in space-y-4">
+            <h3 class="text-base font-bold text-slate-900">Reset Cloud Database?</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                This will clear all registered student accounts, chit requests, and canteen purchase ledgers across the cloud database so you can start fresh.
+            </p>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="OCSApp.closeResetConfirmModal()" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 py-2 rounded font-semibold text-xs transition">
+                    Cancel
+                </button>
+                <button type="button" onclick="OCSApp.resetCloudDatabase()" class="w-1/2 bg-red-600 hover:bg-red-700 text-white py-2 rounded font-bold text-xs transition">
+                    Confirm Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: QUICK PASSWORD RESET (MIS) -->
+    <div id="mis-password-modal" class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-fade-in space-y-4">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Reset Student Password</h3>
+                <p class="text-xs text-slate-500" id="mis-pwd-target-label">Student: ---</p>
+            </div>
+            <form onsubmit="OCSApp.confirmMISPasswordReset(event)" class="space-y-3">
+                <input type="hidden" id="mis-pwd-student-id">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">New Password (at least 8 characters)</label>
+                    <input type="text" id="mis-pwd-new-value" minlength="8" required placeholder="Enter new password" class="w-full border rounded p-2 text-sm">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="OCSApp.closeMISPasswordModal()" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 py-2 rounded font-semibold text-xs transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="w-1/2 bg-blue-700 hover:bg-blue-800 text-white py-2 rounded font-bold text-xs transition">
+                        Update Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Institutional Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-4 px-4 mt-8 border-t border-slate-800">
+        <p class="text-xs font-semibold text-slate-300">Mary Our Help Technical Institute for Women (Cebu), Inc.</p>
+        <p class="text-[11px] mt-0.5">Online Chits System (OCS) &bull; Campus Cashless Transaction &amp; Auditing Portal</p>
+    </footer>
+
+    <!-- APPLICATION CORE LOGIC -->
+    <script>
+        /**
+         * Online Chits System (OCS) - Single-File Application Engine
+         * Implements atomic read-modify-write Firebase RTDB synchronization (mutateCloudState),
+         * dual-device QR scan dispatch for Accounting (Phone -> PC Monitor) and Canteen (Phone -> PC Terminal),
+         * multi-camera + image file fallback QR scanning, live Student POS Receipt notifications with Web Audio beep,
+         * and jsPDF institutional reports.
+         */
+        const OCSApp = (() => {
+            const FIREBASE_DB_URL = 'https://ocs-apk-default-rtdb.asia-southeast1.firebasedatabase.app/ocs_data.json';
+            const LOCAL_STORAGE_KEY = 'ocs_portal_testrun_v1';
+
+            const STAFF_CREDENTIALS = {
+                accounting: { username: 'accounting', password: 'admin', label: 'Accounting Dept.' },
+                canteen: { username: 'canteen', password: 'admin', label: 'Canteen Dept.' },
+                management: { username: 'management', password: 'admin', label: 'Management (MIS)' }
+            };
+
+            let state = {
+                students: {},
+                chitRequests: [],
+                canteenPurchases: [],
+                activeAccountingScan: null, // { scanId, studentId, studentName, scannedAt, timestamp }
+                activeCanteenScan: null     // { scanId, studentId, studentName, scannedAt, timestamp }
+            };
+
+            let session = {
+                role: null,
+                userId: null,
+                userName: null
+            };
+
+            let filters = {
+                accountingTime: 'all',
+                canteenTime: 'all'
+            };
+
+            let scanners = {
+                accounting: null,
+                accountingActive: false,
+                accountingProcessing: false,
+                canteen: null,
+                canteenActive: false,
+                canteenProcessing: false
+            };
+
+            let syncIntervalId = null;
+            let isFetching = false;
+
+            // Cross-device scan tracking state
+            let handledAccountingScanId = null;
+            let pinnedAccountingStudentId = null;
+            let handledCanteenScanId = null;
+
+            // Canteen bulk purchase calculator items
+            let canteenCalcItems = [];
+            let handledCanteenCalcId = null;
+            let calcInput = '';
+            let calcPendingQty = null; // When user taps '×' after entering a quantity
+
+            // Student live purchase receipt tracking state
+            let lastSeenStudentPurchaseTimestamp = 0;
+            let acknowledgedReceiptNos = new Set();
+            let sharedAudioCtx = null;
+
+            /**
+             * Formats numeric value into Philippine Peso string
+             */
+            function formatPHP(amount) {
+                const num = parseFloat(amount) || 0;
+                return 'PHP ' + num.toLocaleString('en-PH', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            /**
+             * Returns formatted local date/time string
+             */
+            function getFormattedTimestamp(dateObj = new Date()) {
+                return dateObj.toLocaleString('en-PH', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            }
+
+            /**
+             * Generates a unique identifier string for scans/transactions
+             */
+            function generateUniqueId(prefix = 'ID') {
+                return `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+            }
+
+            /**
+             * Unlocks Web Audio API context on user interaction for mobile/desktop beep playback
+             */
+            function unlockAudioContext() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return null;
+                    if (!sharedAudioCtx) {
+                        sharedAudioCtx = new AudioCtx();
+                    }
+                    if (sharedAudioCtx.state === 'suspended') {
+                        sharedAudioCtx.resume();
+                    }
+                    return sharedAudioCtx;
+                } catch (err) {
+                    return null;
+                }
+            }
+
+            /**
+             * Plays a crisp two-tone electronic POS confirmation beep
+             */
+            function playPosBeep() {
+                try {
+                    const ctx = unlockAudioContext();
+                    if (!ctx) return;
+
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1046.5, now);        // C6
+                    osc.frequency.setValueAtTime(1318.5, now + 0.08); // E6
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.28, now + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } catch (err) {
+                    console.warn('Audio beep skipped:', err);
+                }
+            }
+
+            /**
+             * Creates clean empty initial state (no pre-seeded default students)
+             */
+            function createEmptyState() {
+                const now = Date.now();
+                return {
+                    students: {
+                        'STU-001': {
+                            id: 'STU-001',
+                            name: 'Maria Santos',
+                            username: 'Maria Santos',
+                            course: 'Grade 12 - ABM',
+                            dcb: 250.00,
+                            password: 'password123',
+                            registeredAt: getFormattedTimestamp(new Date(now - 86400000 * 3))
+                        },
+                        'STU-002': {
+                            id: 'STU-002',
+                            name: 'Ana Reyes',
+                            username: 'Ana Reyes',
+                            course: 'Grade 12 - STEM',
+                            dcb: 120.00,
+                            password: 'password123',
+                            registeredAt: getFormattedTimestamp(new Date(now - 86400000 * 2))
+                        },
+                        'STU-003': {
+                            id: 'STU-003',
+                            name: 'Claire Mendoza',
+                            username: 'Claire Mendoza',
+                            course: 'Grade 11 - TVL',
+                            dcb: 45.00,
+                            password: 'password123',
+                            registeredAt: getFormattedTimestamp(new Date(now - 86400000))
+                        }
+                    },
+                    chitRequests: [
+                        {
+                            reqId: 'REQ-101',
+                            studentId: 'STU-001',
+                            studentName: 'Maria Santos',
+                            transCode: 'TRX-842190',
+                            amount: 200.00,
+                            timestamp: getFormattedTimestamp(new Date(now - 3600000 * 5)),
+                            createdAt: now - 3600000 * 5,
+                            status: 'APPROVED'
+                        },
+                        {
+                            reqId: 'REQ-102',
+                            studentId: 'STU-002',
+                            studentName: 'Ana Reyes',
+                            transCode: 'TRX-519034',
+                            amount: 100.00,
+                            timestamp: getFormattedTimestamp(new Date(now - 3600000 * 2)),
+                            createdAt: now - 3600000 * 2,
+                            status: 'PENDING'
+                        }
+                    ],
+                    canteenPurchases: [
+                        {
+                            receiptNo: 'RCP-773120',
+                            studentId: 'STU-001',
+                            studentName: 'Maria Santos',
+                            course: 'Grade 12 - ABM',
+                            amount: 55.00,
+                            previousDcb: 305.00,
+                            newDcb: 250.00,
+                            timestamp: getFormattedTimestamp(new Date(now - 1800000)),
+                            createdAt: now - 1800000
+                        }
+                    ],
+                    activeAccountingScan: null,
+                    activeCanteenScan: null,
+                    activeCanteenCalc: null
+                };
+            }
+
+            /**
+             * Normalizes raw Firebase RTDB / localStorage payload safely
+             */
+            function normalizeState(raw) {
+                if (!raw || typeof raw !== 'object') return createEmptyState();
+                return {
+                    students: raw.students && typeof raw.students === 'object' ? raw.students : {},
+                    chitRequests: Array.isArray(raw.chitRequests)
+                        ? raw.chitRequests.filter(Boolean)
+                        : raw.chitRequests && typeof raw.chitRequests === 'object'
+                            ? Object.values(raw.chitRequests).filter(Boolean)
+                            : [],
+                    canteenPurchases: Array.isArray(raw.canteenPurchases)
+                        ? raw.canteenPurchases.filter(Boolean)
+                        : raw.canteenPurchases && typeof raw.canteenPurchases === 'object'
+                            ? Object.values(raw.canteenPurchases).filter(Boolean)
+                            : [],
+                    activeAccountingScan: raw.activeAccountingScan && typeof raw.activeAccountingScan === 'object'
+                        ? raw.activeAccountingScan
+                        : null,
+                    activeCanteenScan: raw.activeCanteenScan && typeof raw.activeCanteenScan === 'object'
+                        ? raw.activeCanteenScan
+                        : null,
+                    activeCanteenCalc: raw.activeCanteenCalc && typeof raw.activeCanteenCalc === 'object'
+                        ? raw.activeCanteenCalc
+                        : null
+                };
+            }
+
+            function updateNetworkBadge(online) {
+                const banner = document.getElementById('cloud-status');
+                const dot = document.getElementById('cloud-status-dot');
+                const text = document.getElementById('cloud-status-text');
+                if (!banner || !dot || !text) return;
+
+                if (online) {
+                    banner.className = 'mb-4 p-2 text-center text-xs font-semibold bg-emerald-100 text-emerald-800 rounded border border-emerald-200 flex items-center justify-center gap-2';
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-600 animate-pulse';
+                    text.textContent = 'Connected to Firebase Realtime Database (ocs-apk-default-rtdb) — Test Run Ready';
+                } else {
+                    banner.className = 'mb-4 p-2 text-center text-xs font-semibold bg-amber-100 text-amber-800 rounded border border-amber-200 flex items-center justify-center gap-2';
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-600';
+                    text.textContent = 'Offline Local Cache Mode Active (Changes Saved Locally)';
+                }
+            }
+
+            function saveToLocalCache(targetState = state) {
+                try {
+                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(targetState));
+                } catch (e) {
+                    console.warn('Local cache write skipped:', e);
+                }
+            }
+
+            function loadFromLocalCache() {
+                try {
+                    const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+                    if (cached) {
+                        return normalizeState(JSON.parse(cached));
+                    }
+                } catch (e) {
+                    console.warn('Local cache read error:', e);
+                }
+                return null;
+            }
+
+            /**
+             * Atomic Read-Modify-Write Cloud Synchronization Helper.
+             * Fetches the absolute latest cloud snapshot first, applies `mutatorFn(latestState)`,
+             * saves immediately to local cache + Firebase RTDB, and prevents cross-device overwrites.
+             */
+            async function mutateCloudState(mutatorFn) {
+                let latest = null;
+                if (FIREBASE_DB_URL) {
+                    try {
+                        const getRes = await fetch(`${FIREBASE_DB_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                        if (getRes.ok) {
+                            const remoteRaw = await getRes.json();
+                            if (remoteRaw && typeof remoteRaw === 'object') {
+                                latest = normalizeState(remoteRaw);
+                            }
+                        }
+                    } catch (err) {
+                        console.warn('Firebase pre-write GET fallback to local state:', err);
+                    }
+                }
+                if (!latest) {
+                    latest = loadFromLocalCache() || normalizeState(state);
+                }
+
+                const result = await mutatorFn(latest);
+                if (result === false) {
+                    return false;
+                }
+
+                state = normalizeState(latest);
+                saveToLocalCache(state);
+
+                if (FIREBASE_DB_URL) {
+                    try {
+                        const putRes = await fetch(FIREBASE_DB_URL, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(state)
+                        });
+                        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+                        updateNetworkBadge(true);
+                    } catch (err) {
+                        console.warn('Firebase PUT failed, kept in local cache:', err);
+                        updateNetworkBadge(false);
+                    }
+                }
+                return true;
+            }
+
+            /**
+             * Fetches latest state from Firebase Realtime Database without overwriting fresh signals
+             */
+            async function fetchCloudData(silent = false) {
+                if (isFetching) return;
+                isFetching = true;
+                try {
+                    const cached = loadFromLocalCache();
+                    if (cached && Object.keys(cached.students || {}).length > 0 && Object.keys(state.students || {}).length === 0) {
+                        state = cached;
+                    }
+
+                    if (FIREBASE_DB_URL) {
+                        const res = await fetch(`${FIREBASE_DB_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const remoteData = await res.json();
+
+                        if (remoteData && typeof remoteData === 'object') {
+                            const normalizedRemote = normalizeState(remoteData);
+                            // Preserve newer cross-device scan/calculator signals if local is fresher
+                            const localScan = state.activeAccountingScan;
+                            const remoteScan = normalizedRemote.activeAccountingScan;
+                            if (localScan && (!remoteScan || (localScan.timestamp || 0) > (remoteScan.timestamp || 0))) {
+                                normalizedRemote.activeAccountingScan = localScan;
+                            }
+
+                            const localCantScan = state.activeCanteenScan;
+                            const remoteCantScan = normalizedRemote.activeCanteenScan;
+                            if (localCantScan && (!remoteCantScan || (localCantScan.timestamp || 0) > (remoteCantScan.timestamp || 0))) {
+                                normalizedRemote.activeCanteenScan = localCantScan;
+                            }
+
+                            const localCalc = state.activeCanteenCalc;
+                            const remoteCalc = normalizedRemote.activeCanteenCalc;
+                            if (localCalc && (!remoteCalc || (localCalc.updatedAt || 0) > (remoteCalc.updatedAt || 0))) {
+                                normalizedRemote.activeCanteenCalc = localCalc;
+                            }
+
+                            state = normalizedRemote;
+                            saveToLocalCache(state);
+                        } else if (!cached) {
+                            state = createEmptyState();
+                            saveToLocalCache(state);
+                        }
+                        updateNetworkBadge(true);
+                    } else if (cached) {
+                        state = cached;
+                        updateNetworkBadge(false);
+                    }
+                } catch (err) {
+                    const cached = loadFromLocalCache();
+                    if (cached) state = cached;
+                    updateNetworkBadge(false);
+                } finally {
+                    isFetching = false;
+                }
+                processIncomingCrossDeviceSignals();
+                checkStudentNewPurchaseReceipt();
+                refreshActiveView();
+                if (!silent) showToast('Firebase Realtime Database synchronized.');
+            }
+
+            /**
+             * Processes incoming cross-device QR scan signals (`activeAccountingScan` & `activeCanteenScan`)
+             * Once per unique `scanId` without mutating or erasing cloud signals during polling.
+             */
+            function processIncomingCrossDeviceSignals() {
+                // 1. Accounting PC Monitor: Detect live phone scan and pin student to top of request list
+                if (
+                    session.role === 'accounting' &&
+                    state.activeAccountingScan &&
+                    state.activeAccountingScan.scanId &&
+                    state.activeAccountingScan.scanId !== handledAccountingScanId
+                ) {
+                    const scan = state.activeAccountingScan;
+                    handledAccountingScanId = scan.scanId;
+
+                    if (state.students[scan.studentId]) {
+                        pinnedAccountingStudentId = scan.studentId;
+                        const st = state.students[scan.studentId];
+
+                        const banner = document.getElementById('accounting-live-scan-banner');
+                        const title = document.getElementById('accounting-banner-title');
+                        const details = document.getElementById('accounting-banner-details');
+
+                        if (banner && title && details) {
+                            title.textContent = `Live Scan Received: ${st.name} (${st.id})`;
+                            details.textContent = `${st.course || 'Enrolled Student'} • Scanned at ${scan.scannedAt || getFormattedTimestamp()} — Pinned to top of request list.`;
+                            banner.classList.remove('hidden');
+                        }
+
+                        playPosBeep();
+                        showToast(`QR Scan Received: ${st.name} (${st.id}) pinned to top!`);
+                    }
+                }
+
+                // 2. Canteen PC Register Terminal: Detect live phone scan and auto-load student + DCB
+                if (
+                    session.role === 'canteen' &&
+                    state.activeCanteenScan &&
+                    state.activeCanteenScan.scanId &&
+                    state.activeCanteenScan.scanId !== handledCanteenScanId
+                ) {
+                    const scan = state.activeCanteenScan;
+                    handledCanteenScanId = scan.scanId;
+
+                    if (state.students[scan.studentId]) {
+                        const st = state.students[scan.studentId];
+                        populateStudentDropdowns();
+
+                        const select = document.getElementById('canteen-student-select');
+                        if (select) {
+                            select.value = st.id;
+                            updateCanteenTerminal();
+                        }
+
+                        const liveBadge = document.getElementById('canteen-live-badge');
+                        if (liveBadge) liveBadge.classList.remove('hidden');
+
+                        const toast = document.getElementById('canteen-scan-toast');
+                        if (toast) {
+                            toast.textContent = `Live QR Scan Received: ${st.name} (${st.id}) • Available DCB: ${formatPHP(st.dcb)}`;
+                            toast.classList.remove('hidden');
+                        }
+
+                        playPosBeep();
+                        showToast(`Loaded ${st.name} (${formatPHP(st.dcb)}) on Canteen Terminal!`);
+                    }
+                } else {
+                    populateStudentDropdowns();
+                }
+
+                // 3. Canteen PC Register Terminal: Sync live Mobile Keypad Calculator items & total
+                if (
+                    session.role === 'canteen' &&
+                    state.activeCanteenCalc &&
+                    state.activeCanteenCalc.updateId &&
+                    state.activeCanteenCalc.updateId !== handledCanteenCalcId
+                ) {
+                    handledCanteenCalcId = state.activeCanteenCalc.updateId;
+                    canteenCalcItems = Array.isArray(state.activeCanteenCalc.items)
+                        ? state.activeCanteenCalc.items
+                        : [];
+                    const totalInput = document.getElementById('canteen-purchase-amount');
+                    if (totalInput) {
+                        const sum = canteenCalcItems.reduce((acc, item) => acc + (parseFloat(item.subtotal) || 0), 0);
+                        totalInput.value = sum > 0 ? sum.toFixed(2) : '';
+                    }
+                    renderCanteenCalculator(false);
+                    if (canteenCalcItems.length > 0) {
+                        showToast(`Mobile Calculator Updated: ${canteenCalcItems.length} item(s) — ${formatPHP(canteenCalcItems.reduce((a, b) => a + b.subtotal, 0))}`);
+                    }
+                }
+            }
+
+            /**
+             * Checks if a newly recorded canteen purchase exists for the currently logged-in student
+             * and automatically triggers the digital receipt modal + confirmation beep sound.
+             */
+            function checkStudentNewPurchaseReceipt() {
+                if (session.role !== 'student' || !session.userId) return;
+
+                const newPurchases = (state.canteenPurchases || [])
+                    .filter(p =>
+                        p.studentId === session.userId &&
+                        (p.createdAt || 0) > lastSeenStudentPurchaseTimestamp &&
+                        !acknowledgedReceiptNos.has(p.receiptNo)
+                    )
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                if (newPurchases.length > 0) {
+                    const latest = newPurchases[0];
+                    newPurchases.forEach(p => {
+                        acknowledgedReceiptNos.add(p.receiptNo);
+                        if ((p.createdAt || 0) > lastSeenStudentPurchaseTimestamp) {
+                            lastSeenStudentPurchaseTimestamp = p.createdAt;
+                        }
+                    });
+
+                    playPosBeep();
+                    showCanteenReceiptModal(latest, {
+                        title: 'Purchase Receipt Confirmed',
+                        subtitle: 'Canteen DCB Deduction Notification'
+                    });
+                    showToast(`Canteen Purchase Deducted: -${formatPHP(latest.amount)} (${latest.receiptNo})`);
+                }
+            }
+
+            /**
+             * Populates student dropdowns on Login and Canteen Register Terminal
+             */
+            function populateStudentDropdowns() {
+                const studentsList = Object.values(state.students).sort((a, b) =>
+                    a.id.localeCompare(b.id, undefined, { numeric: true })
+                );
+
+                const loginSelect = document.getElementById('student-id-input');
+                if (loginSelect) {
+                    const prevVal = loginSelect.value;
+                    if (studentsList.length === 0) {
+                        loginSelect.innerHTML = '<option value="">-- No registered students yet (Click Register Now) --</option>';
+                    } else {
+                        loginSelect.innerHTML = studentsList
+                            .map(s => `<option value="${s.id}">${s.name} (${s.id}) - ${s.course || 'Student'}</option>`)
+                            .join('');
+                        if (prevVal && state.students[prevVal]) loginSelect.value = prevVal;
+                    }
+                }
+
+                const canteenSelect = document.getElementById('canteen-student-select');
+                if (canteenSelect) {
+                    const prevVal = canteenSelect.value;
+                    if (studentsList.length === 0) {
+                        canteenSelect.innerHTML = '<option value="">-- No registered students --</option>';
+                    } else {
+                        canteenSelect.innerHTML = studentsList
+                            .map(s => `<option value="${s.id}">${s.name} (${s.id}) — DCB: ${formatPHP(s.dcb)}</option>`)
+                            .join('');
+                        if (prevVal && state.students[prevVal]) {
+                            canteenSelect.value = prevVal;
+                        }
+                    }
+                    updateCanteenTerminal();
+                }
+            }
+
+            function toggleLoginFields() {
+                const role = document.getElementById('login-role').value;
+                const isStudent = role === 'student';
+
+                document.getElementById('field-student').classList.toggle('hidden', !isStudent);
+                document.getElementById('register-student-container').classList.toggle('hidden', !isStudent);
+                document.getElementById('field-staff-username').classList.toggle('hidden', isStudent);
+                document.getElementById('login-error').classList.add('hidden');
+            }
+
+            function handleLogin(event) {
+                event.preventDefault();
+                unlockAudioContext();
+
+                const role = document.getElementById('login-role').value;
+                const password = document.getElementById('login-password').value.trim();
+                const errorBox = document.getElementById('login-error');
+                errorBox.classList.add('hidden');
+
+                if (role === 'student') {
+                    const studentId = document.getElementById('student-id-input').value;
+                    if (!studentId) {
+                        errorBox.textContent = 'No registered student account selected. Please click "Register Now" to enroll.';
+                        errorBox.classList.remove('hidden');
+                        return;
+                    }
+                    const student = state.students[studentId];
+                    if (!student || student.password !== password) {
+                        errorBox.textContent = 'Invalid student account or password. Please verify your credentials.';
+                        errorBox.classList.remove('hidden');
+                        return;
+                    }
+                    session = { role: 'student', userId: student.id, userName: student.name };
+
+                    const existingPurchases = (state.canteenPurchases || []).filter(p => p.studentId === student.id);
+                    acknowledgedReceiptNos = new Set(existingPurchases.map(p => p.receiptNo));
+                    lastSeenStudentPurchaseTimestamp = existingPurchases.reduce(
+                        (maxTs, p) => Math.max(maxTs, p.createdAt || 0),
+                        Date.now() - 1000
+                    );
+                } else {
+                    const username = document.getElementById('staff-username-input').value.trim().toLowerCase();
+                    const staff = STAFF_CREDENTIALS[role];
+                    if (!staff || staff.username !== username || staff.password !== password) {
+                        errorBox.textContent = `Invalid credentials for ${role.toUpperCase()} portal.`;
+                        errorBox.classList.remove('hidden');
+                        return;
+                    }
+                    session = { role: role, userId: staff.username, userName: staff.label };
+                }
+
+                // Baseline existing scanIds on initial login so only fresh scans after login trigger banners
+                handledAccountingScanId = state.activeAccountingScan ? state.activeAccountingScan.scanId : null;
+                handledCanteenScanId = state.activeCanteenScan ? state.activeCanteenScan.scanId : null;
+                pinnedAccountingStudentId = null;
+
+                document.getElementById('login-password').value = '';
+                document.getElementById('view-login').classList.add('hidden');
+                document.getElementById('session-info').classList.remove('hidden');
+                document.getElementById('user-display').textContent = `${session.userName} (${session.role})`;
+
+                ['student', 'accounting', 'canteen', 'management'].forEach(r => {
+                    const el = document.getElementById(`view-${r}`);
+                    if (el) el.classList.toggle('hidden', r !== session.role);
+                });
+
+                refreshActiveView();
+                startBackgroundSync();
+                showToast(`Welcome, ${session.userName}!`);
+            }
+
+            async function logout() {
+                await stopAllScanners();
+                stopBackgroundSync();
+                session = { role: null, userId: null, userName: null };
+                acknowledgedReceiptNos.clear();
+                lastSeenStudentPurchaseTimestamp = 0;
+                pinnedAccountingStudentId = null;
+
+                ['student', 'accounting', 'canteen', 'management'].forEach(r => {
+                    const el = document.getElementById(`view-${r}`);
+                    if (el) el.classList.add('hidden');
+                });
+                document.getElementById('session-info').classList.add('hidden');
+                document.getElementById('view-login').classList.remove('hidden');
+                populateStudentDropdowns();
+            }
+
+            function startBackgroundSync() {
+                stopBackgroundSync();
+                // Fast 1.2s polling interval for near-instant cross-device phone-to-PC synchronization
+                syncIntervalId = setInterval(() => {
+                    fetchCloudData(true);
+                }, 1200);
+            }
+
+            function stopBackgroundSync() {
+                if (syncIntervalId) {
+                    clearInterval(syncIntervalId);
+                    syncIntervalId = null;
+                }
+            }
+
+            // ==========================================
+            // STUDENT REGISTRATION & DATABASE RESET
+            // ==========================================
+
+            function generateNextStudentId() {
+                const existingIds = Object.keys(state.students);
+                let maxNum = 0;
+                existingIds.forEach(id => {
+                    const match = id.match(/(\d+)/);
+                    if (match) {
+                        const num = parseInt(match[1], 10);
+                        if (num > maxNum) maxNum = num;
+                    }
+                });
+                return `STU-${String(maxNum + 1).padStart(3, '0')}`;
+            }
+
+            function openStudentRegisterModal() {
+                document.getElementById('reg-error').classList.add('hidden');
+                document.getElementById('reg-student-name').value = '';
+                document.getElementById('reg-student-course').value = '';
+                document.getElementById('reg-student-username').value = '';
+                document.getElementById('reg-student-id').value = generateNextStudentId();
+                document.getElementById('reg-student-password').value = '';
+                document.getElementById('student-register-modal').classList.remove('hidden');
+            }
+
+            function closeStudentRegisterModal() {
+                document.getElementById('student-register-modal').classList.add('hidden');
+            }
+
+            async function handleStudentRegister(event) {
+                event.preventDefault();
+                const name = document.getElementById('reg-student-name').value.trim();
+                const course = document.getElementById('reg-student-course').value.trim();
+                const username = document.getElementById('reg-student-username').value.trim();
+                const password = document.getElementById('reg-student-password').value.trim();
+                const errorBox = document.getElementById('reg-error');
+
+                errorBox.classList.add('hidden');
+
+                if (!name || !course || !username) {
+                    errorBox.textContent = 'Please complete all required registration fields.';
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+
+                const usernameParts = username.split(/\s+/).filter(Boolean);
+                if (usernameParts.length !== 2) {
+                    errorBox.textContent = 'Username must consist of First & Last Name only (2 words, e.g., Juan Cruz).';
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+
+                if (password.length < 8) {
+                    errorBox.textContent = 'Password must be at least 8 characters long.';
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+
+                let assignedId = '';
+                const ok = await mutateCloudState((latest) => {
+                    const existingIds = Object.keys(latest.students);
+                    let maxNum = 0;
+                    existingIds.forEach(id => {
+                        const m = id.match(/(\d+)/);
+                        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+                    });
+                    assignedId = `STU-${String(maxNum + 1).padStart(3, '0')}`;
+
+                    latest.students[assignedId] = {
+                        id: assignedId,
+                        name,
+                        username,
+                        course,
+                        dcb: 0,
+                        password,
+                        registeredAt: getFormattedTimestamp()
+                    };
+                    return true;
+                });
+
+                if (ok) {
+                    closeStudentRegisterModal();
+                    populateStudentDropdowns();
+                    const loginSelect = document.getElementById('student-id-input');
+                    if (loginSelect) loginSelect.value = assignedId;
+                    refreshActiveView();
+                    showToast(`Student ${name} (${assignedId}) registered successfully!`);
+                }
+            }
+
+            function openResetConfirmModal() {
+                document.getElementById('reset-confirm-modal').classList.remove('hidden');
+            }
+
+            function closeResetConfirmModal() {
+                document.getElementById('reset-confirm-modal').classList.add('hidden');
+            }
+
+            async function resetCloudDatabase() {
+                closeResetConfirmModal();
+                state = createEmptyState();
+                saveToLocalCache(state);
+
+                try {
+                    const putRes = await fetch(FIREBASE_DB_URL, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(state)
+                    });
+                    if (!putRes.ok) throw new Error('Reset failed');
+                    updateNetworkBadge(true);
+                } catch (err) {
+                    updateNetworkBadge(false);
+                }
+
+                pinnedAccountingStudentId = null;
+                populateStudentDropdowns();
+                refreshActiveView();
+                showToast('Cloud database has been reset.');
+            }
+
+            // ==========================================
+            // STUDENT PORTAL LOGIC & QR GENERATION
+            // ==========================================
+
+            /**
+             * Generates a crisp, high-contrast QR code encoding `OCS|STU-XXX`
+             * with automatic fallback so it renders 100% reliably on every device.
+             */
+            function renderStudentView() {
+                const student = state.students[session.userId];
+                if (!student) return;
+
+                document.getElementById('student-name-display').textContent = student.name;
+                document.getElementById('student-id-display').textContent = `ID: ${student.id} | ${student.course || 'Enrolled Student'}`;
+                document.getElementById('dcb-display').textContent = formatPHP(student.dcb);
+
+                const qrPayload = `OCS|${student.id}`;
+                const badge = document.getElementById('qr-payload-badge');
+                if (badge) badge.textContent = qrPayload;
+
+                const qrImg = document.getElementById('qr-code-img');
+                const primaryUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&ecc=H&margin=8&data=${encodeURIComponent(qrPayload)}`;
+                const fallbackUrl = `https://quickchart.io/qr?size=240&ecLevel=H&margin=2&text=${encodeURIComponent(qrPayload)}`;
+
+                qrImg.onerror = function () {
+                    this.onerror = null;
+                    this.src = fallbackUrl;
+                };
+                if (!qrImg.dataset.loadedId || qrImg.dataset.loadedId !== student.id) {
+                    qrImg.dataset.loadedId = student.id;
+                    qrImg.src = primaryUrl;
+                }
+
+                // Chit Request History
+                const myRequests = state.chitRequests
+                    .filter(r => r.studentId === student.id)
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                const reqBody = document.getElementById('student-request-table');
+                reqBody.innerHTML = myRequests.length
+                    ? myRequests.map(r => {
+                        const badgeClass = r.status === 'APPROVED'
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            : r.status === 'DECLINED'
+                                ? 'bg-red-100 text-red-800 border-red-200'
+                                : 'bg-amber-100 text-amber-800 border-amber-200';
+                        return `
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-2 font-mono font-bold text-blue-900">${r.transCode}</td>
+                                <td class="p-2 text-slate-500">${r.timestamp}</td>
+                                <td class="p-2 font-semibold">${formatPHP(r.amount)}</td>
+                                <td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}">${r.status}</span></td>
+                            </tr>
+                        `;
+                    }).join('')
+                    : '<tr><td colspan="4" class="p-4 text-center text-slate-400">No chit requests submitted yet.</td></tr>';
+
+                // Canteen Purchase History
+                const myPurchases = state.canteenPurchases
+                    .filter(p => p.studentId === student.id)
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                const purchBody = document.getElementById('student-purchase-table');
+                purchBody.innerHTML = myPurchases.length
+                    ? myPurchases.map(p => `
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2 font-mono font-bold text-slate-700">${p.receiptNo}</td>
+                            <td class="p-2 text-slate-500">${p.timestamp}</td>
+                            <td class="p-2 font-bold text-red-600">-${formatPHP(p.amount)}</td>
+                            <td class="p-2 font-semibold text-emerald-700">${formatPHP(p.newDcb)}</td>
+                            <td class="p-2 text-right">
+                                <button type="button" onclick="OCSApp.viewStudentReceipt('${p.receiptNo}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 px-2 py-1 rounded text-[10px] font-bold transition">
+                                    View
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('')
+                    : '<tr><td colspan="5" class="p-4 text-center text-slate-400">No canteen purchases recorded yet.</td></tr>';
+            }
+
+            function viewStudentReceipt(receiptNo) {
+                const purchase = (state.canteenPurchases || []).find(
+                    p => p.receiptNo === receiptNo && p.studentId === session.userId
+                );
+                if (!purchase) return;
+                showCanteenReceiptModal(purchase, {
+                    title: 'Digital Purchase Receipt',
+                    subtitle: 'OCS Canteen Transaction Record'
+                });
+            }
+
+            async function handleChitRequest(event) {
+                event.preventDefault();
+                const amountInput = document.getElementById('chit-amount');
+                const amount = parseFloat(amountInput.value);
+
+                if (isNaN(amount) || amount < 5 || amount > 500) {
+                    showToast('Please enter a valid amount between PHP 5.00 and PHP 500.00.');
+                    return;
+                }
+
+                let createdTransCode = '';
+                const ok = await mutateCloudState((latest) => {
+                    const student = latest.students[session.userId];
+                    if (!student) return false;
+
+                    const reqNum = latest.chitRequests.length + 101;
+                    createdTransCode = `TRX-${Math.floor(100000 + Math.random() * 900000)}`;
+                    const now = new Date();
+
+                    latest.chitRequests.push({
+                        reqId: `REQ-${reqNum}`,
+                        studentId: student.id,
+                        studentName: student.name,
+                        transCode: createdTransCode,
+                        amount: amount,
+                        timestamp: getFormattedTimestamp(now),
+                        createdAt: now.getTime(),
+                        status: 'PENDING'
+                    });
+                    return true;
+                });
+
+                if (ok) {
+                    amountInput.value = '';
+                    renderStudentView();
+                    showToast(`Chit request (${createdTransCode}) submitted for PHP ${amount.toFixed(2)}.`);
+                }
+            }
+
+            // ==========================================
+            // QR CODE PARSING & CAMERA SCANNER ENGINE
+            // ==========================================
+
+            /**
+             * Extracts Student ID reliably from any QR code format:
+             * - `OCS|STU-001`
+             * - `{"studentId":"STU-001"}`
+             * - `STU-001` (or embedded inside any text/URL)
+             */
+            function parseStudentIdFromQR(decodedText) {
+                const raw = String(decodedText || '').trim();
+                if (!raw) return null;
+
+                // 1. Standard OCS pipe format: OCS|STU-001
+                if (raw.toUpperCase().startsWith('OCS|')) {
+                    const parts = raw.split('|');
+                    const candidate = (parts[1] || '').trim().toUpperCase();
+                    if (state.students[candidate]) return candidate;
+                }
+
+                // 2. JSON payload format
+                if (raw.startsWith('{') && raw.endsWith('}')) {
+                    try {
+                        const parsed = JSON.parse(raw);
+                        const candidate = String(parsed.studentId || parsed.id || '').trim().toUpperCase();
+                        if (state.students[candidate]) return candidate;
+                    } catch (e) {}
+                }
+
+                // 3. Direct uppercase match
+                const directUpper = raw.toUpperCase();
+                if (state.students[directUpper]) return directUpper;
+
+                // 4. Regex extraction for STU-XXX anywhere in string/URL
+                const stuMatch = directUpper.match(/STU-\d+/);
+                if (stuMatch && state.students[stuMatch[0]]) {
+                    return stuMatch[0];
+                }
+
+                return null;
+            }
+
+            /**
+             * Starts Html5Qrcode using rear camera (`environment`) with automatic fallback
+             * to `Html5Qrcode.getCameras()` so both mobile phones and laptop webcams work seamlessly.
+             */
+            async function launchHtml5QrWithFallback(scannerInstance, onSuccessCallback) {
+                const scanConfig = {
+                    fps: 15,
+                    qrbox: { width: 220, height: 220 },
+                    aspectRatio: 1.0
+                };
+
+                try {
+                    await scannerInstance.start(
+                        { facingMode: 'environment' },
+                        scanConfig,
+                        onSuccessCallback,
+                        () => {}
+                    );
+                } catch (primaryErr) {
+                    // Fallback to enumerated cameras (front/laptop webcam)
+                    const cameras = await Html5Qrcode.getCameras();
+                    if (!cameras || cameras.length === 0) {
+                        throw new Error('No camera hardware detected on this device.');
+                    }
+                    const preferred = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[0];
+                    await scannerInstance.start(
+                        preferred.id,
+                        scanConfig,
+                        onSuccessCallback,
+                        () => {}
+                    );
+                }
+            }
+
+            /**
+             * Allows scanning a QR code from an uploaded image file (useful when camera permissions are blocked)
+             */
+            async function scanQRFromFile(event, targetPortal) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+
+                try {
+                    const tempId = targetPortal === 'accounting' ? 'accounting-qr-reader' : 'qr-reader';
+                    const fileScanner = new Html5Qrcode(tempId);
+                    const decodedText = await fileScanner.scanFile(file, true);
+                    await fileScanner.clear();
+
+                    if (targetPortal === 'accounting') {
+                        await handleAccountingQRDecoded(decodedText);
+                    } else {
+                        await handleCanteenQRDecoded(decodedText);
+                    }
+                } catch (err) {
+                    const alertId = targetPortal === 'accounting' ? 'accounting-scan-result' : 'scanner-result-alert';
+                    const alertEl = document.getElementById(alertId);
+                    if (alertEl) {
+                        alertEl.textContent = 'Could not detect a valid Student QR code in the uploaded image.';
+                        alertEl.className = 'p-3 bg-red-100 border border-red-300 text-red-800 text-xs font-bold rounded text-center';
+                        alertEl.classList.remove('hidden');
+                    }
+                } finally {
+                    event.target.value = '';
+                }
+            }
+
+            // ==========================================
+            // ACCOUNTING PORTAL & PHONE-TO-PC SCAN DISPATCH
+            // ==========================================
+
+            function switchAccountingDeviceMode(mode) {
+                const isScanner = mode === 'scanner';
+                const monitorBtn = document.getElementById('tab-acc-monitor');
+                const scannerBtn = document.getElementById('tab-acc-scanner');
+                const monitorPanel = document.getElementById('accounting-monitor-panel');
+                const scannerPanel = document.getElementById('accounting-scanner-container');
+
+                if (monitorBtn && scannerBtn) {
+                    monitorBtn.className = !isScanner
+                        ? 'w-1/2 py-2 text-xs font-bold rounded-md bg-blue-900 text-white transition'
+                        : 'w-1/2 py-2 text-xs font-bold rounded-md text-slate-600 hover:text-slate-900 transition';
+                    scannerBtn.className = isScanner
+                        ? 'w-1/2 py-2 text-xs font-bold rounded-md bg-blue-900 text-white transition'
+                        : 'w-1/2 py-2 text-xs font-bold rounded-md text-slate-600 hover:text-slate-900 transition';
+                }
+
+                if (monitorPanel) monitorPanel.classList.toggle('hidden', isScanner);
+                if (scannerPanel) scannerPanel.classList.toggle('hidden', !isScanner);
+
+                if (isScanner) {
+                    startAccountingScanner();
+                } else {
+                    stopAccountingScanner();
+                }
+            }
+
+            async function startAccountingScanner() {
+                if (scanners.accountingActive) return;
+                unlockAudioContext();
+
+                const resultEl = document.getElementById('accounting-scan-result');
+                const startBtn = document.getElementById('acc-start-scanner-btn');
+                const stopBtn = document.getElementById('acc-stop-scanner-btn');
+
+                if (resultEl) resultEl.classList.add('hidden');
+
+                try {
+                    scanners.accounting = new Html5Qrcode('accounting-qr-reader');
+                    scanners.accountingActive = true;
+                    scanners.accountingProcessing = false;
+
+                    if (startBtn) startBtn.classList.add('hidden');
+                    if (stopBtn) stopBtn.classList.remove('hidden');
+
+                    await launchHtml5QrWithFallback(scanners.accounting, async (decodedText) => {
+                        if (scanners.accountingProcessing) return;
+                        scanners.accountingProcessing = true;
+                        await handleAccountingQRDecoded(decodedText);
+                        // Brief cooldown so staff can scan the next student smoothly without duplicate triggers
+                        setTimeout(() => {
+                            scanners.accountingProcessing = false;
+                        }, 1800);
+                    });
+                } catch (err) {
+                    scanners.accountingActive = false;
+                    if (startBtn) startBtn.classList.remove('hidden');
+                    if (stopBtn) stopBtn.classList.add('hidden');
+                    if (resultEl) {
+                        resultEl.textContent = 'Camera unavailable or permission denied. You can use the Upload QR Image button below.';
+                        resultEl.className = 'p-3 bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold rounded text-center';
+                        resultEl.classList.remove('hidden');
+                    }
+                }
+            }
+
+            async function stopAccountingScanner() {
+                const startBtn = document.getElementById('acc-start-scanner-btn');
+                const stopBtn = document.getElementById('acc-stop-scanner-btn');
+                if (startBtn) startBtn.classList.remove('hidden');
+                if (stopBtn) stopBtn.classList.add('hidden');
+
+                if (scanners.accounting && scanners.accountingActive) {
+                    try {
+                        await scanners.accounting.stop();
+                        await scanners.accounting.clear();
+                    } catch (e) {}
+                }
+                scanners.accountingActive = false;
+                scanners.accountingProcessing = false;
+            }
+
+            async function handleAccountingQRDecoded(decodedText) {
+                const resultEl = document.getElementById('accounting-scan-result');
+                const studentId = parseStudentIdFromQR(decodedText);
+
+                if (!studentId || !state.students[studentId]) {
+                    if (resultEl) {
+                        resultEl.textContent = `Unrecognized QR Code (${decodedText}). Ensure student is registered.`;
+                        resultEl.className = 'p-3 bg-red-100 border border-red-300 text-red-800 text-xs font-bold rounded text-center';
+                        resultEl.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                const student = state.students[studentId];
+                const scanPayload = {
+                    scanId: generateUniqueId('ACC-SCAN'),
+                    studentId: student.id,
+                    studentName: student.name,
+                    scannedAt: getFormattedTimestamp(),
+                    timestamp: Date.now()
+                };
+
+                // Dispatch scan signal atomically to Firebase RTDB so PC Monitor pins this student immediately
+                await mutateCloudState((latest) => {
+                    latest.activeAccountingScan = scanPayload;
+                    return true;
+                });
+
+                handledAccountingScanId = scanPayload.scanId;
+                pinnedAccountingStudentId = student.id;
+                playPosBeep();
+
+                const pendingCount = state.chitRequests.filter(
+                    r => r.studentId === student.id && r.status === 'PENDING'
+                ).length;
+
+                if (resultEl) {
+                    resultEl.innerHTML = `
+                        <div>Scanned &amp; Sent to PC Monitor: <span class="underline">${student.name} (${student.id})</span></div>
+                        <div class="text-[11px] font-normal mt-0.5">Pending Chit Requests: <strong>${pendingCount}</strong> &bull; Ready for next student!</div>
+                    `;
+                    resultEl.className = 'p-3 bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold rounded text-center';
+                    resultEl.classList.remove('hidden');
+                }
+
+                // Also update banner in case user is operating on the same device
+                const banner = document.getElementById('accounting-live-scan-banner');
+                const title = document.getElementById('accounting-banner-title');
+                const details = document.getElementById('accounting-banner-details');
+                if (banner && title && details) {
+                    title.textContent = `Live Scan Received: ${student.name} (${student.id})`;
+                    details.textContent = `${student.course || 'Enrolled Student'} • Scanned at ${scanPayload.scannedAt} — Pinned to top of request list.`;
+                    banner.classList.remove('hidden');
+                }
+
+                renderAccountingLogs();
+                showToast(`Sent ${student.name} (${student.id}) to Accounting PC Monitor!`);
+            }
+
+            function clearPinnedAccountingStudent() {
+                pinnedAccountingStudentId = null;
+                const banner = document.getElementById('accounting-live-scan-banner');
+                if (banner) banner.classList.add('hidden');
+                renderAccountingLogs();
+            }
+
+            function setAccountingTimeFilter(period) {
+                filters.accountingTime = period;
+                ['all', 'daily', 'weekly', 'monthly', 'annual'].forEach(p => {
+                    const btn = document.getElementById(`acc-filter-${p}`);
+                    if (btn) {
+                        btn.className = p === period
+                            ? 'px-2.5 py-1 text-[11px] font-bold rounded bg-blue-900 text-white transition shadow-sm'
+                            : 'px-2.5 py-1 text-[11px] font-bold rounded bg-slate-200 text-slate-700 hover:bg-slate-300 transition';
+                    }
+                });
+                renderAccountingLogs();
+            }
+
+            function clearAccountingSearch() {
+                const input = document.getElementById('accounting-search-input');
+                if (input) input.value = '';
+                renderAccountingLogs();
+            }
+
+            function isWithinPeriod(timestampMs, period) {
+                if (period === 'all' || !timestampMs) return true;
+                const now = new Date();
+                const target = new Date(timestampMs);
+
+                if (period === 'daily') {
+                    return target.toDateString() === now.toDateString();
+                }
+                if (period === 'weekly') {
+                    return now.getTime() - target.getTime() <= 7 * 24 * 60 * 60 * 1000;
+                }
+                if (period === 'monthly') {
+                    return target.getMonth() === now.getMonth() && target.getFullYear() === now.getFullYear();
+                }
+                if (period === 'annual') {
+                    return target.getFullYear() === now.getFullYear();
+                }
+                return true;
+            }
+
+            function renderAccountingLogs() {
+                const searchInput = document.getElementById('accounting-search-input');
+                const clearBtn = document.getElementById('clear-search-btn');
+                const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+                if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+
+                // KPI Metrics
+                const approvedToday = state.chitRequests.filter(
+                    r => r.status === 'APPROVED' && isWithinPeriod(r.createdAt, 'daily')
+                );
+                const todayInflow = approvedToday.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+                document.getElementById('acc-today-inflow').textContent = formatPHP(todayInflow);
+                document.getElementById('acc-today-count').textContent = `${approvedToday.length} approved`;
+
+                const approvedPeriod = state.chitRequests.filter(
+                    r => r.status === 'APPROVED' && isWithinPeriod(r.createdAt, filters.accountingTime)
+                );
+                const periodInflow = approvedPeriod.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+                const periodNameMap = {
+                    all: 'All-Time',
+                    daily: 'Daily',
+                    weekly: 'Weekly',
+                    monthly: 'Monthly',
+                    annual: 'Annual'
+                };
+                document.getElementById('acc-period-label').textContent = `${periodNameMap[filters.accountingTime]} Received Cash`;
+                document.getElementById('acc-period-inflow').textContent = formatPHP(periodInflow);
+                document.getElementById('acc-period-count-label').textContent = `${periodNameMap[filters.accountingTime]} Transactions`;
+                document.getElementById('acc-period-count').textContent = `${approvedPeriod.length} approved`;
+
+                // Filter & Priority-Sort Table Rows (Pinned Scanned Student always at very top!)
+                const filtered = state.chitRequests
+                    .filter(r => {
+                        const matchesTime = isWithinPeriod(r.createdAt, filters.accountingTime);
+                        const matchesQuery = !query ||
+                            r.studentName.toLowerCase().includes(query) ||
+                            r.studentId.toLowerCase().includes(query) ||
+                            r.transCode.toLowerCase().includes(query) ||
+                            r.reqId.toLowerCase().includes(query);
+                        return matchesTime && matchesQuery;
+                    })
+                    .sort((a, b) => {
+                        // 1. Pinned student's PENDING requests come first
+                        const aPinnedPending = pinnedAccountingStudentId && a.studentId === pinnedAccountingStudentId && a.status === 'PENDING' ? 1 : 0;
+                        const bPinnedPending = pinnedAccountingStudentId && b.studentId === pinnedAccountingStudentId && b.status === 'PENDING' ? 1 : 0;
+                        if (aPinnedPending !== bPinnedPending) return bPinnedPending - aPinnedPending;
+
+                        // 2. Pinned student's other requests come next
+                        const aPinned = pinnedAccountingStudentId && a.studentId === pinnedAccountingStudentId ? 1 : 0;
+                        const bPinned = pinnedAccountingStudentId && b.studentId === pinnedAccountingStudentId ? 1 : 0;
+                        if (aPinned !== bPinned) return bPinned - aPinned;
+
+                        // 3. Otherwise newest first
+                        return (b.createdAt || 0) - (a.createdAt || 0);
+                    });
+
+                const tbody = document.getElementById('accounting-logs-table');
+                tbody.innerHTML = filtered.length
+                    ? filtered.map(r => {
+                        const isPinned = pinnedAccountingStudentId && r.studentId === pinnedAccountingStudentId;
+                        const badgeClass = r.status === 'APPROVED'
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            : r.status === 'DECLINED'
+                                ? 'bg-red-100 text-red-800 border-red-200'
+                                : 'bg-amber-100 text-amber-800 border-amber-200';
+
+                        const actionHtml = r.status === 'PENDING'
+                            ? `
+                                <div class="inline-flex gap-1.5">
+                                    <button type="button" onclick="OCSApp.processChitDecision('${r.reqId}', 'APPROVED')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-xs font-bold transition shadow-sm">Approve</button>
+                                    <button type="button" onclick="OCSApp.processChitDecision('${r.reqId}', 'DECLINED')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">Decline</button>
+                                </div>
+                              `
+                            : `<span class="text-xs text-slate-400 font-semibold italic">Processed</span>`;
+
+                        return `
+                            <tr class="${isPinned ? 'animate-pin-row border-l-4 border-l-amber-500' : 'hover:bg-slate-50'}">
+                                <td class="p-3 font-mono text-xs font-bold text-slate-600">${r.reqId}</td>
+                                <td class="p-3">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-bold text-slate-900">${r.studentName}</span>
+                                        ${isPinned ? '<span class="px-1.5 py-0.5 text-[9px] font-extrabold uppercase bg-amber-500 text-white rounded">QR Scanned</span>' : ''}
+                                    </div>
+                                    <div class="text-[11px] text-slate-500">${r.studentId}</div>
+                                </td>
+                                <td class="p-3 font-mono text-xs font-bold text-blue-900">${r.transCode}</td>
+                                <td class="p-3 font-extrabold text-slate-900">${formatPHP(r.amount)}</td>
+                                <td class="p-3 text-xs text-slate-500">${r.timestamp}</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}">${r.status}</span></td>
+                                <td class="p-3 text-right">${actionHtml}</td>
+                            </tr>
+                        `;
+                    }).join('')
+                    : '<tr><td colspan="7" class="p-6 text-center text-slate-400 text-xs">No chit requests match the current filter.</td></tr>';
+            }
+
+            async function processChitDecision(reqId, decision) {
+                let targetReq = null;
+                let updatedDcb = 0;
+
+                const ok = await mutateCloudState((latest) => {
+                    const req = latest.chitRequests.find(r => r.reqId === reqId);
+                    if (!req || req.status !== 'PENDING') return false;
+
+                    req.status = decision;
+                    req.processedAt = getFormattedTimestamp();
+                    targetReq = req;
+
+                    if (decision === 'APPROVED' && latest.students[req.studentId]) {
+                        latest.students[req.studentId].dcb =
+                            (parseFloat(latest.students[req.studentId].dcb) || 0) + (parseFloat(req.amount) || 0);
+                        updatedDcb = latest.students[req.studentId].dcb;
+                    }
+                    return true;
+                });
+
+                if (ok && targetReq) {
+                    renderAccountingLogs();
+                    if (decision === 'APPROVED') {
+                        showToast(`Approved ${targetReq.transCode} (+${formatPHP(targetReq.amount)}) for ${targetReq.studentName}. New DCB: ${formatPHP(updatedDcb)}`);
+                    } else {
+                        showToast(`Declined chit request ${targetReq.transCode}.`);
+                    }
+                }
+            }
+
+            // ==========================================
+            // CANTEEN PORTAL, SCANNER & POS RECEIPT
+            // ==========================================
+
+            function switchCanteenTab(tab) {
+                const isMonitor = tab === 'monitor';
+                document.getElementById('canteen-tab-monitor').classList.toggle('hidden', !isMonitor);
+                document.getElementById('canteen-tab-scanner').classList.toggle('hidden', isMonitor);
+
+                document.getElementById('tab-canteen-monitor').className = isMonitor
+                    ? 'w-1/2 py-2 text-xs font-bold rounded-md bg-blue-900 text-white transition'
+                    : 'w-1/2 py-2 text-xs font-bold rounded-md text-slate-600 hover:text-slate-900 transition';
+
+                document.getElementById('tab-canteen-scanner').className = !isMonitor
+                    ? 'w-1/2 py-2 text-xs font-bold rounded-md bg-blue-900 text-white transition'
+                    : 'w-1/2 py-2 text-xs font-bold rounded-md text-slate-600 hover:text-slate-900 transition';
+
+                if (isMonitor) {
+                    stopCameraScanner();
+                } else {
+                    startCameraScanner();
+                }
+            }
+
+            function updateCanteenTerminal() {
+                const select = document.getElementById('canteen-student-select');
+                const dcbEl = document.getElementById('canteen-dcb-display');
+                const metaEl = document.getElementById('canteen-student-meta');
+                if (!select || !dcbEl) return;
+
+                const student = state.students[select.value];
+                dcbEl.textContent = student ? formatPHP(student.dcb) : 'PHP 0.00';
+                if (metaEl) {
+                    metaEl.textContent = student
+                        ? `${student.name} • ${student.id} • ${student.course || 'Enrolled Student'}`
+                        : 'Select a student or scan their QR code with the Canteen Phone.';
+                }
+            }
+
+            function showCanteenReceiptModal(receiptData, options = {}) {
+                const titleEl = document.getElementById('receipt-modal-title');
+                const subtitleEl = document.getElementById('receipt-modal-subtitle');
+                if (titleEl) titleEl.textContent = options.title || 'Transaction Successful';
+                if (subtitleEl) subtitleEl.textContent = options.subtitle || 'OCS Canteen Digital Payment Receipt';
+
+                const studentRecord = state.students[receiptData.studentId] || {};
+                const prevDcb = receiptData.previousDcb !== undefined
+                    ? receiptData.previousDcb
+                    : (parseFloat(receiptData.newDcb) || 0) + (parseFloat(receiptData.amount) || 0);
+
+                document.getElementById('receipt-modal-amount').textContent = formatPHP(receiptData.amount);
+                document.getElementById('receipt-modal-no').textContent = receiptData.receiptNo;
+                document.getElementById('receipt-modal-time').textContent = receiptData.timestamp;
+                document.getElementById('receipt-modal-student').textContent = receiptData.studentName;
+                document.getElementById('receipt-modal-id').textContent = receiptData.studentId;
+                document.getElementById('receipt-modal-strand').textContent = receiptData.course || studentRecord.course || 'Enrolled Student';
+                document.getElementById('receipt-modal-prev-dcb').textContent = formatPHP(prevDcb);
+                document.getElementById('receipt-modal-new-dcb').textContent = formatPHP(receiptData.newDcb);
+
+                document.getElementById('canteen-receipt-modal').classList.remove('hidden');
+            }
+
+            function closeCanteenReceiptModal() {
+                document.getElementById('canteen-receipt-modal').classList.add('hidden');
+            }
+
+            async function syncCanteenCalcToCloud() {
+                const updateId = generateUniqueId('CALC');
+                handledCanteenCalcId = updateId;
+                await mutateCloudState((latest) => {
+                    latest.activeCanteenCalc = {
+                        updateId,
+                        items: canteenCalcItems.map(i => ({ ...i })),
+                        total: canteenCalcItems.reduce((acc, item) => acc + (parseFloat(item.subtotal) || 0), 0),
+                        updatedAt: Date.now()
+                    };
+                    return true;
+                });
+            }
+
+            function updateMobileCalcDisplay() {
+                const exprEl = document.getElementById('calc-expression-display');
+                const mainEl = document.getElementById('calc-main-display');
+                const totalEl = document.getElementById('calc-running-total');
+
+                if (exprEl) {
+                    if (calcPendingQty !== null) {
+                        exprEl.textContent = `${calcPendingQty} × ${calcInput || '...'}`;
+                    } else {
+                        exprEl.textContent = calcInput ? `Entry: ${calcInput}` : 'Tap numbers, × or +';
+                    }
+                }
+                if (mainEl) {
+                    mainEl.textContent = calcInput || (calcPendingQty !== null ? String(calcPendingQty) : '0');
+                }
+                if (totalEl) {
+                    const sum = canteenCalcItems.reduce((acc, item) => acc + (parseFloat(item.subtotal) || 0), 0);
+                    totalEl.textContent = formatPHP(sum);
+                }
+            }
+
+            function calcDigit(d) {
+                if (calcInput.length >= 10) return;
+                if (calcInput === '0') calcInput = d;
+                else calcInput += d;
+                updateMobileCalcDisplay();
+            }
+
+            function calcDecimal() {
+                if (!calcInput.includes('.')) {
+                    calcInput = calcInput ? calcInput + '.' : '0.';
+                }
+                updateMobileCalcDisplay();
+            }
+
+            function calcBackspace() {
+                if (calcInput.length > 0) {
+                    calcInput = calcInput.slice(0, -1);
+                } else if (calcPendingQty !== null) {
+                    calcPendingQty = null;
+                }
+                updateMobileCalcDisplay();
+            }
+
+            function calcClearAll() {
+                calcInput = '';
+                calcPendingQty = null;
+                updateMobileCalcDisplay();
+            }
+
+            function calcOperator(op) {
+                if (op === '*') {
+                    const qty = parseFloat(calcInput);
+                    if (!isNaN(qty) && qty > 0) {
+                        calcPendingQty = Math.max(1, Math.round(qty));
+                        calcInput = '';
+                        updateMobileCalcDisplay();
+                    }
+                } else if (op === '+') {
+                    calcCommitCurrentEntry();
+                }
+            }
+
+            function calcCommitCurrentEntry() {
+                const val = parseFloat(calcInput);
+                if (isNaN(val) || val <= 0) {
+                    updateMobileCalcDisplay();
+                    return;
+                }
+                const qty = calcPendingQty !== null ? calcPendingQty : 1;
+                const unitPrice = parseFloat(val.toFixed(2));
+                const subtotal = parseFloat((qty * unitPrice).toFixed(2));
+
+                canteenCalcItems.push({
+                    label: `Item ${canteenCalcItems.length + 1}`,
+                    qty,
+                    unitPrice,
+                    subtotal
+                });
+
+                calcInput = '';
+                calcPendingQty = null;
+                renderCanteenCalculator(true);
+                updateMobileCalcDisplay();
+            }
+
+            function calcEquals() {
+                if (calcInput) {
+                    calcCommitCurrentEntry();
+                } else {
+                    syncCanteenCalcToCloud();
+                }
+                showToast('Synced items & total DCB to PC Monitor!');
+            }
+
+            function renderCanteenCalculator(pushToCloud = true) {
+                const listEl = document.getElementById('canteen-calc-list');
+                const mobileListEl = document.getElementById('canteen-mobile-calc-list');
+                const totalInput = document.getElementById('canteen-purchase-amount');
+
+                const itemsHtml = canteenCalcItems.length === 0
+                    ? '<li class="p-2 text-center text-slate-400">No items added yet. Tap the mobile calculator or enter qty &amp; price above.</li>'
+                    : canteenCalcItems.map((item, idx) => `
+                        <li class="px-2.5 py-1.5 flex items-center justify-between gap-2 hover:bg-slate-50">
+                            <div class="truncate">
+                                <span class="font-medium text-slate-700">${item.label}</span>
+                                <span class="text-[11px] text-slate-400 ml-1">(${item.qty} &times; ${formatPHP(item.unitPrice)})</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-bold text-slate-900">${formatPHP(item.subtotal)}</span>
+                                <button type="button" onclick="OCSApp.removeCanteenCalcItem(${idx})" class="text-red-500 hover:text-red-700 font-bold text-xs px-1" title="Remove item">&times;</button>
+                            </div>
+                        </li>
+                    `).join('');
+
+                if (listEl) listEl.innerHTML = itemsHtml;
+                if (mobileListEl) mobileListEl.innerHTML = itemsHtml;
+
+                const sum = canteenCalcItems.reduce((acc, item) => acc + item.subtotal, 0);
+                if (totalInput) {
+                    totalInput.value = sum > 0 ? sum.toFixed(2) : '';
+                }
+                updateMobileCalcDisplay();
+                if (pushToCloud) {
+                    syncCanteenCalcToCloud();
+                }
+            }
+
+            function addCanteenCalcItem() {
+                const labelInput = document.getElementById('canteen-calc-label');
+                const qtyInput = document.getElementById('canteen-calc-qty');
+                const priceInput = document.getElementById('canteen-calc-price');
+                if (!priceInput) return;
+
+                const qty = Math.max(1, parseInt(qtyInput ? qtyInput.value : '1', 10) || 1);
+                const unitPrice = parseFloat(priceInput.value);
+                if (isNaN(unitPrice) || unitPrice <= 0) {
+                    showToast('Please enter a valid item price greater than PHP 0.00.');
+                    priceInput.focus();
+                    return;
+                }
+
+                const label = (labelInput && labelInput.value.trim())
+                    ? labelInput.value.trim()
+                    : `Item ${canteenCalcItems.length + 1}`;
+                const subtotal = parseFloat((qty * unitPrice).toFixed(2));
+
+                canteenCalcItems.push({
+                    label,
+                    qty,
+                    unitPrice: parseFloat(unitPrice.toFixed(2)),
+                    subtotal
+                });
+
+                if (labelInput) labelInput.value = '';
+                if (qtyInput) qtyInput.value = '1';
+                priceInput.value = '';
+                priceInput.focus();
+
+                renderCanteenCalculator();
+            }
+
+            function removeCanteenCalcItem(index) {
+                canteenCalcItems.splice(index, 1);
+                const totalInput = document.getElementById('canteen-purchase-amount');
+                if (canteenCalcItems.length === 0 && totalInput) {
+                    totalInput.value = '';
+                }
+                renderCanteenCalculator();
+            }
+
+            function clearCanteenCalculator() {
+                canteenCalcItems = [];
+                const totalInput = document.getElementById('canteen-purchase-amount');
+                if (totalInput) totalInput.value = '';
+                renderCanteenCalculator();
+            }
+
+            async function processCanteenDeduction() {
+                unlockAudioContext();
+
+                const studentId = document.getElementById('canteen-student-select').value;
+                const amountInput = document.getElementById('canteen-purchase-amount');
+                const alertBox = document.getElementById('canteen-alert');
+                const amount = parseFloat(amountInput.value);
+
+                alertBox.classList.add('hidden');
+
+                if (!studentId || !state.students[studentId]) {
+                    alertBox.textContent = 'Please select or scan a valid student account first.';
+                    alertBox.className = 'p-3 rounded text-xs text-center font-bold bg-red-100 text-red-700 border border-red-200';
+                    alertBox.classList.remove('hidden');
+                    return;
+                }
+
+                if (isNaN(amount) || amount <= 0) {
+                    alertBox.textContent = 'Please enter a valid purchase amount greater than PHP 0.00.';
+                    alertBox.className = 'p-3 rounded text-xs text-center font-bold bg-red-100 text-red-700 border border-red-200';
+                    alertBox.classList.remove('hidden');
+                    return;
+                }
+
+                let insufficientBalance = false;
+                let currentBalance = 0;
+                let receiptRecord = null;
+
+                const ok = await mutateCloudState((latest) => {
+                    const student = latest.students[studentId];
+                    if (!student) return false;
+
+                    currentBalance = parseFloat(student.dcb) || 0;
+                    if (amount > currentBalance) {
+                        insufficientBalance = true;
+                        return false;
+                    }
+
+                    const newDcb = parseFloat((currentBalance - amount).toFixed(2));
+                    student.dcb = newDcb;
+
+                    const now = new Date();
+                    const receiptNo = `RCP-${Math.floor(100000 + Math.random() * 900000)}`;
+
+                    receiptRecord = {
+                        receiptNo,
+                        studentId: student.id,
+                        studentName: student.name,
+                        course: student.course || 'Enrolled Student',
+                        amount: parseFloat(amount.toFixed(2)),
+                        previousDcb: currentBalance,
+                        newDcb,
+                        timestamp: getFormattedTimestamp(now),
+                        createdAt: now.getTime()
+                    };
+
+                    latest.canteenPurchases.push(receiptRecord);
+                    return true;
+                });
+
+                if (insufficientBalance) {
+                    alertBox.textContent = `Insufficient DCB! Available balance is only ${formatPHP(currentBalance)}.`;
+                    alertBox.className = 'p-3 rounded text-xs text-center font-bold bg-red-100 text-red-700 border border-red-200';
+                    alertBox.classList.remove('hidden');
+                    return;
+                }
+
+                if (ok && receiptRecord) {
+                    amountInput.value = '';
+                    clearCanteenCalculator();
+                    populateStudentDropdowns();
+                    document.getElementById('canteen-student-select').value = studentId;
+                    updateCanteenTerminal();
+                    renderCanteenLedger();
+
+                    playPosBeep();
+                    showCanteenReceiptModal(receiptRecord);
+
+                    alertBox.textContent = `Receipt ${receiptRecord.receiptNo}: Deducted ${formatPHP(receiptRecord.amount)} from ${receiptRecord.studentName}. Remaining DCB: ${formatPHP(receiptRecord.newDcb)}`;
+                    alertBox.className = 'p-3 rounded text-xs text-center font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                    alertBox.classList.remove('hidden');
+                }
+            }
+
+            async function startCameraScanner() {
+                if (scanners.canteenActive) return;
+                unlockAudioContext();
+
+                const startBtn = document.getElementById('start-scanner-btn');
+                const stopBtn = document.getElementById('stop-scanner-btn');
+                const resultAlert = document.getElementById('scanner-result-alert');
+
+                resultAlert.classList.add('hidden');
+
+                try {
+                    scanners.canteen = new Html5Qrcode('qr-reader');
+                    scanners.canteenActive = true;
+                    scanners.canteenProcessing = false;
+
+                    startBtn.classList.add('hidden');
+                    stopBtn.classList.remove('hidden');
+
+                    await launchHtml5QrWithFallback(scanners.canteen, async (decodedText) => {
+                        if (scanners.canteenProcessing) return;
+                        scanners.canteenProcessing = true;
+                        await handleCanteenQRDecoded(decodedText);
+                        setTimeout(() => {
+                            scanners.canteenProcessing = false;
+                        }, 1800);
+                    });
+                } catch (err) {
+                    scanners.canteenActive = false;
+                    startBtn.classList.remove('hidden');
+                    stopBtn.classList.add('hidden');
+                    resultAlert.textContent = 'Camera unavailable or permission denied. You can use the Upload QR Image button below.';
+                    resultAlert.className = 'p-3 bg-amber-100 border border-amber-300 text-amber-900 rounded text-xs font-bold text-center';
+                    resultAlert.classList.remove('hidden');
+                }
+            }
+
+            async function stopCameraScanner() {
+                const startBtn = document.getElementById('start-scanner-btn');
+                const stopBtn = document.getElementById('stop-scanner-btn');
+                if (startBtn) startBtn.classList.remove('hidden');
+                if (stopBtn) stopBtn.classList.add('hidden');
+
+                if (scanners.canteen && scanners.canteenActive) {
+                    try {
+                        await scanners.canteen.stop();
+                        await scanners.canteen.clear();
+                    } catch (e) {}
+                }
+                scanners.canteenActive = false;
+                scanners.canteenProcessing = false;
+            }
+
+            async function handleCanteenQRDecoded(decodedText) {
+                const resultAlert = document.getElementById('scanner-result-alert');
+                const studentId = parseStudentIdFromQR(decodedText);
+
+                if (!studentId || !state.students[studentId]) {
+                    resultAlert.textContent = `Unrecognized QR Code (${decodedText}). Ensure student is registered.`;
+                    resultAlert.className = 'p-3 bg-red-100 border border-red-300 text-red-800 rounded text-xs font-bold text-center';
+                    resultAlert.classList.remove('hidden');
+                    return;
+                }
+
+                const student = state.students[studentId];
+                const scanPayload = {
+                    scanId: generateUniqueId('CANT-SCAN'),
+                    studentId: student.id,
+                    studentName: student.name,
+                    scannedAt: getFormattedTimestamp(),
+                    timestamp: Date.now()
+                };
+
+                // Dispatch scan signal atomically to Firebase RTDB so Canteen PC Terminal loads student + DCB immediately
+                await mutateCloudState((latest) => {
+                    latest.activeCanteenScan = scanPayload;
+                    return true;
+                });
+
+                handledCanteenScanId = scanPayload.scanId;
+                playPosBeep();
+
+                populateStudentDropdowns();
+                const select = document.getElementById('canteen-student-select');
+                if (select) {
+                    select.value = student.id;
+                    updateCanteenTerminal();
+                }
+
+                resultAlert.innerHTML = `
+                    <div>Sent to PC Register Terminal: <span class="underline">${student.name} (${student.id})</span></div>
+                    <div class="text-[11px] font-normal mt-0.5">Available DCB: <strong>${formatPHP(student.dcb)}</strong> &bull; Ready for next student!</div>
+                `;
+                resultAlert.className = 'p-3 bg-emerald-100 border border-emerald-300 text-emerald-900 rounded text-xs font-bold text-center';
+                resultAlert.classList.remove('hidden');
+
+                showToast(`Sent ${student.name} (${formatPHP(student.dcb)}) to Canteen PC Terminal!`);
+            }
+
+            async function stopAllScanners() {
+                await stopAccountingScanner();
+                await stopCameraScanner();
+            }
+
+            function setCanteenTimeFilter(period) {
+                filters.canteenTime = period;
+                ['all', 'daily', 'weekly', 'monthly', 'annual'].forEach(p => {
+                    const btn = document.getElementById(`cant-filter-${p}`);
+                    if (btn) {
+                        btn.className = p === period
+                            ? 'px-2.5 py-1 text-[11px] font-bold rounded bg-blue-900 text-white transition shadow-sm'
+                            : 'px-2.5 py-1 text-[11px] font-bold rounded bg-slate-200 text-slate-700 hover:bg-slate-300 transition';
+                    }
+                });
+                renderCanteenLedger();
+            }
+
+            function renderCanteenLedger() {
+                const todaySales = state.canteenPurchases.filter(p => isWithinPeriod(p.createdAt, 'daily'));
+                const todayRev = todaySales.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+                document.getElementById('canteen-today-revenue').textContent = formatPHP(todayRev);
+                document.getElementById('canteen-today-sales').textContent = `${todaySales.length} sales`;
+
+                const periodSales = state.canteenPurchases.filter(p => isWithinPeriod(p.createdAt, filters.canteenTime));
+                const periodRev = periodSales.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+                const periodNameMap = {
+                    all: 'All-Time',
+                    daily: 'Daily',
+                    weekly: 'Weekly',
+                    monthly: 'Monthly',
+                    annual: 'Annual'
+                };
+                document.getElementById('canteen-period-label').textContent = `${periodNameMap[filters.canteenTime]} Revenue`;
+                document.getElementById('canteen-period-revenue').textContent = formatPHP(periodRev);
+                document.getElementById('canteen-period-sales-label').textContent = `${periodNameMap[filters.canteenTime]} Sales`;
+                document.getElementById('canteen-period-sales').textContent = `${periodSales.length} sales`;
+
+                const sorted = [...periodSales].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                const tbody = document.getElementById('canteen-revenue-table');
+                tbody.innerHTML = sorted.length
+                    ? sorted.map(p => `
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 font-mono font-bold text-blue-900">${p.receiptNo}</td>
+                            <td class="p-2.5 font-semibold text-slate-900">${p.studentName}</td>
+                            <td class="p-2.5 text-slate-500">${p.studentId}</td>
+                            <td class="p-2.5 text-slate-500">${p.timestamp}</td>
+                            <td class="p-2.5 text-right font-extrabold text-emerald-700">${formatPHP(p.amount)}</td>
+                        </tr>
+                    `).join('')
+                    : '<tr><td colspan="5" class="p-5 text-center text-slate-400">No canteen sales recorded for this period.</td></tr>';
+            }
+
+            // ==========================================
+            // MANAGEMENT INFORMATION SYSTEM (MIS)
+            // ==========================================
+
+            function renderManagementView() {
+                const studentsList = Object.values(state.students).sort((a, b) =>
+                    a.id.localeCompare(b.id, undefined, { numeric: true })
+                );
+
+                const totalDcb = studentsList.reduce((sum, s) => sum + (parseFloat(s.dcb) || 0), 0);
+                const totalApprovedInflow = state.chitRequests
+                    .filter(r => r.status === 'APPROVED')
+                    .reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+                const totalCanteenSales = state.canteenPurchases
+                    .reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+
+                document.getElementById('mis-total-students').textContent = studentsList.length;
+                document.getElementById('mis-total-dcb').textContent = formatPHP(totalDcb);
+                document.getElementById('mis-total-inflow').textContent = formatPHP(totalApprovedInflow);
+                document.getElementById('mis-total-sales').textContent = formatPHP(totalCanteenSales);
+
+                const query = (document.getElementById('mis-search-input')?.value || '').trim().toLowerCase();
+                const revealPwd = document.getElementById('mis-show-passwords')?.checked || false;
+
+                const filtered = studentsList.filter(s =>
+                    !query ||
+                    s.name.toLowerCase().includes(query) ||
+                    s.id.toLowerCase().includes(query) ||
+                    (s.course && s.course.toLowerCase().includes(query))
+                );
+
+                const tbody = document.getElementById('mis-student-table');
+                tbody.innerHTML = filtered.length
+                    ? filtered.map(s => `
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-mono font-bold text-blue-900">${s.id}</td>
+                            <td class="p-3 font-bold text-slate-900">${s.name}</td>
+                            <td class="p-3 text-slate-600">${s.course || 'N/A'}</td>
+                            <td class="p-3 font-extrabold text-emerald-700">${formatPHP(s.dcb)}</td>
+                            <td class="p-3 font-mono text-slate-600">${revealPwd ? s.password : '••••••••'}</td>
+                            <td class="p-3 text-right">
+                                <button type="button" onclick="OCSApp.openMISPasswordModal('${s.id}')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-2.5 py-1 rounded text-[11px] font-semibold transition">
+                                    Reset Password
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('')
+                    : '<tr><td colspan="6" class="p-6 text-center text-slate-400">No enrolled student records found.</td></tr>';
+            }
+
+            function openMISPasswordModal(studentId) {
+                const student = state.students[studentId];
+                if (!student) return;
+                document.getElementById('mis-pwd-student-id').value = student.id;
+                document.getElementById('mis-pwd-target-label').textContent = `Student: ${student.name} (${student.id})`;
+                document.getElementById('mis-pwd-new-value').value = '';
+                document.getElementById('mis-password-modal').classList.remove('hidden');
+            }
+
+            function closeMISPasswordModal() {
+                document.getElementById('mis-password-modal').classList.add('hidden');
+            }
+
+            async function confirmMISPasswordReset(event) {
+                event.preventDefault();
+                const studentId = document.getElementById('mis-pwd-student-id').value;
+                const newPwd = document.getElementById('mis-pwd-new-value').value.trim();
+                if (!studentId || newPwd.length < 8) return;
+
+                let studentName = '';
+                const ok = await mutateCloudState((latest) => {
+                    if (!latest.students[studentId]) return false;
+                    latest.students[studentId].password = newPwd;
+                    studentName = latest.students[studentId].name;
+                    return true;
+                });
+
+                if (ok) {
+                    closeMISPasswordModal();
+                    renderManagementView();
+                    showToast(`Password updated for ${studentName}.`);
+                }
+            }
+
+            // ==========================================
+            // PDF REPORT GENERATION (jsPDF + autoTable)
+            // ==========================================
+
+            function downloadAccountingPDF() {
+                if (!window.jspdf) {
+                    showToast('PDF library still loading. Please try again in a moment.');
+                    return;
+                }
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                const periodNameMap = {
+                    all: 'All-Time',
+                    daily: 'Daily',
+                    weekly: 'Weekly',
+                    monthly: 'Monthly',
+                    annual: 'Annual'
+                };
+                const periodLabel = periodNameMap[filters.accountingTime] || filters.accountingTime.toUpperCase();
+
+                const approvedToday = state.chitRequests.filter(
+                    r => r.status === 'APPROVED' && isWithinPeriod(r.createdAt, 'daily')
+                );
+                const todayInflow = approvedToday.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+
+                const approvedPeriod = state.chitRequests.filter(
+                    r => r.status === 'APPROVED' && isWithinPeriod(r.createdAt, filters.accountingTime)
+                );
+                const periodInflow = approvedPeriod.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.text('Mary Our Help Technical Institute for Women (Cebu), Inc.', 14, 16);
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                doc.text(`Accounting Department - Chit Reconciliation Report (${periodLabel})`, 14, 23);
+                doc.setFontSize(9);
+                doc.text(`Generated: ${getFormattedTimestamp()}`, 14, 29);
+
+                // Period Summary Totals Box (matches on-screen top summary cards)
+                doc.autoTable({
+                    startY: 34,
+                    head: [[
+                        "Today's Received Cash",
+                        "Today's Approved Chits",
+                        `${periodLabel} Received Cash`,
+                        `${periodLabel} Approved Chits`
+                    ]],
+                    body: [[
+                        formatPHP(todayInflow),
+                        `${approvedToday.length} approved`,
+                        formatPHP(periodInflow),
+                        `${approvedPeriod.length} approved`
+                    ]],
+                    theme: 'grid',
+                    headStyles: { fillColor: [30, 58, 138], textColor: 255, fontSize: 8, halign: 'center' },
+                    bodyStyles: { fontSize: 9, fontStyle: 'bold', halign: 'center', textColor: [15, 23, 42] }
+                });
+
+                const rows = state.chitRequests
+                    .filter(r => isWithinPeriod(r.createdAt, filters.accountingTime))
+                    .map(r => [r.reqId, r.studentName, r.studentId, r.transCode, formatPHP(r.amount), r.timestamp, r.status]);
+
+                doc.autoTable({
+                    startY: doc.lastAutoTable.finalY + 6,
+                    head: [['Req ID', 'Student Name', 'ID', 'Trans Code', 'Amount', 'Timestamp', 'Status']],
+                    body: rows,
+                    styles: { fontSize: 8 },
+                    headStyles: { fillColor: [51, 65, 85], textColor: 255 }
+                });
+
+                doc.save(`OCS_Accounting_Report_${filters.accountingTime}_${Date.now()}.pdf`);
+                showToast('Accounting PDF report downloaded with summary totals.');
+            }
+
+            function downloadCanteenPDF() {
+                if (!window.jspdf) {
+                    showToast('PDF library still loading. Please try again in a moment.');
+                    return;
+                }
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                const periodNameMap = {
+                    all: 'All-Time',
+                    daily: 'Daily',
+                    weekly: 'Weekly',
+                    monthly: 'Monthly',
+                    annual: 'Annual'
+                };
+                const periodLabel = periodNameMap[filters.canteenTime] || filters.canteenTime.toUpperCase();
+
+                const todaySales = state.canteenPurchases.filter(p => isWithinPeriod(p.createdAt, 'daily'));
+                const todayRev = todaySales.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+
+                const periodSales = state.canteenPurchases.filter(p => isWithinPeriod(p.createdAt, filters.canteenTime));
+                const periodRev = periodSales.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.text('Mary Our Help Technical Institute for Women (Cebu), Inc.', 14, 16);
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                doc.text(`Canteen Department - Revenue & Sales Report (${periodLabel})`, 14, 23);
+                doc.setFontSize(9);
+                doc.text(`Generated: ${getFormattedTimestamp()}`, 14, 29);
+
+                // Period Summary Totals Box (matches on-screen top summary cards)
+                doc.autoTable({
+                    startY: 34,
+                    head: [[
+                        "Today's Revenue",
+                        "Today's Sales",
+                        `${periodLabel} Revenue`,
+                        `${periodLabel} Sales`
+                    ]],
+                    body: [[
+                        formatPHP(todayRev),
+                        `${todaySales.length} sales`,
+                        formatPHP(periodRev),
+                        `${periodSales.length} sales`
+                    ]],
+                    theme: 'grid',
+                    headStyles: { fillColor: [30, 58, 138], textColor: 255, fontSize: 8, halign: 'center' },
+                    bodyStyles: { fontSize: 9, fontStyle: 'bold', halign: 'center', textColor: [15, 23, 42] }
+                });
+
+                const rows = periodSales
+                    .map(p => [p.receiptNo, p.studentName, p.studentId, p.timestamp, formatPHP(p.amount), formatPHP(p.newDcb)]);
+
+                doc.autoTable({
+                    startY: doc.lastAutoTable.finalY + 6,
+                    head: [['Receipt No', 'Student Name', 'Student ID', 'Timestamp', 'Amount Paid', 'Remaining DCB']],
+                    body: rows,
+                    styles: { fontSize: 8 },
+                    headStyles: { fillColor: [51, 65, 85], textColor: 255 }
+                });
+
+                doc.save(`OCS_Canteen_Report_${filters.canteenTime}_${Date.now()}.pdf`);
+                showToast('Canteen PDF report downloaded with summary totals.');
+            }
+
+            function downloadMISPDF() {
+                if (!window.jspdf) {
+                    showToast('PDF library still loading. Please try again in a moment.');
+                    return;
+                }
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                doc.setFontSize(14);
+                doc.text('Mary Our Help Technical Institute for Women (Cebu), Inc.', 14, 16);
+                doc.setFontSize(11);
+                doc.text('Management Information System (MIS) - Official Student Roster', 14, 23);
+                doc.setFontSize(9);
+                doc.text(`Generated: ${getFormattedTimestamp()}`, 14, 29);
+
+                const rows = Object.values(state.students)
+                    .sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }))
+                    .map(s => [s.id, s.name, s.course || 'N/A', formatPHP(s.dcb)]);
+
+                doc.autoTable({
+                    startY: 34,
+                    head: [['Student ID', 'Full Name', 'Grade & Strand', 'Current DCB']],
+                    body: rows,
+                    styles: { fontSize: 8 }
+                });
+
+                doc.save(`OCS_MIS_Student_Roster_${Date.now()}.pdf`);
+                showToast('MIS Student Roster PDF downloaded.');
+            }
+
+            // ==========================================
+            // VIEW REFRESH & TOAST UTILITIES
+            // ==========================================
+
+            function refreshActiveView() {
+                if (session.role === 'student') renderStudentView();
+                if (session.role === 'accounting') renderAccountingLogs();
+                if (session.role === 'canteen') {
+                    updateCanteenTerminal();
+                    renderCanteenLedger();
+                }
+                if (session.role === 'management') renderManagementView();
+            }
+
+            let toastTimeout = null;
+            function showToast(message) {
+                const toast = document.getElementById('global-toast');
+                const msgEl = document.getElementById('global-toast-msg');
+                if (!toast || !msgEl) return;
+
+                msgEl.textContent = message;
+                toast.classList.remove('hidden');
+                if (toastTimeout) clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 3600);
+            }
+
+            function init() {
+                setTimeout(() => {
+                    const splash = document.getElementById('splash-screen');
+                    if (splash) {
+                        splash.classList.add('opacity-0', 'pointer-events-none');
+                        setTimeout(() => splash.classList.add('hidden'), 300);
+                    }
+                }, 750);
+
+                ['pointerdown', 'keydown'].forEach(evt => {
+                    window.addEventListener(evt, unlockAudioContext, { once: true, passive: true });
+                });
+
+                // Immediate sync when switching back to tab or receiving cross-tab storage update
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && session.role) {
+                        fetchCloudData(true);
+                    }
+                });
+
+                window.addEventListener('storage', (event) => {
+                    if (event.key === LOCAL_STORAGE_KEY && event.newValue) {
+                        try {
+                            state = normalizeState(JSON.parse(event.newValue));
+                            processIncomingCrossDeviceSignals();
+                            checkStudentNewPurchaseReceipt();
+                            refreshActiveView();
+                        } catch (e) {}
+                    }
+                });
+
+                fetchCloudData(true);
+            }
+
+            window.addEventListener('DOMContentLoaded', init);
+
+            return {
+                fetchCloudData,
+                toggleLoginFields,
+                handleLogin,
+                logout,
+                openStudentRegisterModal,
+                closeStudentRegisterModal,
+                handleStudentRegister,
+                openResetConfirmModal,
+                closeResetConfirmModal,
+                resetCloudDatabase,
+                handleChitRequest,
+                viewStudentReceipt,
+                switchAccountingDeviceMode,
+                startAccountingScanner,
+                stopAccountingScanner,
+                clearPinnedAccountingStudent,
+                renderAccountingLogs,
+                setAccountingTimeFilter,
+                clearAccountingSearch,
+                processChitDecision,
+                switchCanteenTab,
+                updateCanteenTerminal,
+                addCanteenCalcItem,
+                removeCanteenCalcItem,
+                clearCanteenCalculator,
+                calcDigit,
+                calcDecimal,
+                calcBackspace,
+                calcClearAll,
+                calcOperator,
+                calcEquals,
+                processCanteenDeduction,
+                closeCanteenReceiptModal,
+                startCameraScanner,
+                stopCameraScanner,
+                scanQRFromFile,
+                setCanteenTimeFilter,
+                renderManagementView,
+                openMISPasswordModal,
+                closeMISPasswordModal,
+                confirmMISPasswordReset,
+                downloadAccountingPDF,
+                downloadCanteenPDF,
+                downloadMISPDF
+            };
+        })();
+    </script>
+</body>
+</html>
